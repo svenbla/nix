@@ -1,4 +1,13 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  inputs,
+  ...
+}: let
+  unstable = import inputs.nixpkgs-unstable {
+    system = pkgs.system;
+    config.allowUnfree = true;
+  };
+in {
   environment.systemPackages = with pkgs; [
     obsidian
     ripgrep
@@ -27,6 +36,7 @@
     bruno
     colima
     ghostty-bin
+    unstable.chatgpt
   ];
 
   homebrew = {
