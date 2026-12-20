@@ -1,8 +1,12 @@
-{meta, pkgs, ...}: {
+{lib, meta, pkgs, ...}: {
   imports = [./hardware-configuration.nix ../../modules/common];
 
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.systemd-boot.configurationLimit = 3;
+  boot.loader.systemd-boot.enable = lib.mkForce false;
+  boot.lanzaboote = {
+    enable = true;
+    pkiBundle = "/var/lib/sbctl";
+    configurationLimit = 3;
+  };
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.timeout = 10;
   networking.hostName = "nixos";
@@ -32,6 +36,6 @@
     extraGroups = ["networkmanager" "wheel"];
     shell = pkgs.zsh;
   };
-  environment.systemPackages = [pkgs.starship pkgs.eza];
+  environment.systemPackages = [pkgs.starship pkgs.eza pkgs.sbctl];
   system.stateVersion = "25.11";
 }

@@ -9,6 +9,11 @@
     nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     darwin = {
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.05/";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
@@ -85,6 +90,7 @@
         system = host.platform;
         modules = [
           ./hosts/linux/configuration.nix
+          inputs.lanzaboote.nixosModules.lanzaboote
           home-manager.nixosModules.home-manager
           {
             home-manager.backupFileExtension = "bak";
