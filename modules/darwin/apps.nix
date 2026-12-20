@@ -25,6 +25,7 @@ in {
     alejandra
     jellyfin-ffmpeg
     direnv
+    docker
     python312
     python312Packages.pip
     python312Packages.cmake
@@ -37,6 +38,8 @@ in {
     colima
     ghostty-bin
     unstable.chatgpt
+    keepassxc
+    lmstudio
   ];
 
   homebrew = {
@@ -44,13 +47,8 @@ in {
 
     onActivation = {
       autoUpdate = false;
-      # nix-darwin 26.05 still maps `zap` to Homebrew Bundle's removed
-      # `--force-cleanup` flag. These are the current equivalent flags.
+      upgrade = false;
       cleanup = "none";
-      extraFlags = [
-        "--cleanup"
-        "--zap"
-      ];
     };
 
     taps = [

@@ -5,7 +5,7 @@
   # Each item in `inputs` will be passed as a parameter to the `outputs` function after being pulled and built.
   inputs = {
     # nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
@@ -75,30 +75,30 @@
 
     forAllSystems = fn: nixpkgs.lib.genAttrs systems (system: fn {pkgs = import nixpkgs {inherit system;};});
 
-    # forLinuxHosts = host: {
-    #   name = host.name;
-    #   value = nixpkgs.lib.nixosSystem {
-    #     specialArgs = {
-    #       inherit inputs lib;
-    #       meta = host;
-    #     };
-    #     system = host.platform;
-    #     modules = [
-    #       ./hosts/linux/configuration.nix
-    #       home-manager.nixosModules.home-manager
-    #       {
-    #         home-manager.backupFileExtension = "bak";
-    #         home-manager.useUserPackages = true;
-    #         home-manager.users.${host.username} = import ./hosts/linux/home.nix;
-    #         home-manager.extraSpecialArgs = {
-    #           inherit inputs;
-    #           nixlib = lib;
-    #           meta = host;
-    #         };
-    #       }
-    #     ];
-    #   };
-    # };
+    forLinuxHosts = host: {
+      name = host.name;
+      value = nixpkgs.lib.nixosSystem {
+        specialArgs = {
+          inherit inputs;
+          meta = host;
+        };
+        system = host.platform;
+        modules = [
+          ./hosts/linux/configuration.nix
+          home-manager.nixosModules.home-manager
+          {
+            home-manager.backupFileExtension = "bak";
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.users.${host.username} = import ./home;
+            home-manager.extraSpecialArgs = {
+              inherit inputs;
+              meta = host;
+            };
+          }
+        ];
+      };
+    };
 
     forDarwinHosts = host: {
       name = host.name;
@@ -135,7 +135,7 @@
       };
     };
   in {
-    #nixosConfigurations = builtins.listToAttrs (map forLinuxHosts (builtins.filter (h: h.system == "linux") hosts));
+    nixosConfigurations = builtins.listToAttrs (map forLinuxHosts (builtins.filter (h: h.system == "linux") hosts));
     darwinConfigurations = builtins.listToAttrs (map forDarwinHosts (builtins.filter (h: h.system == "darwin") hosts));
 
     formatter = forAllSystems ({pkgs}: pkgs.alejandra);

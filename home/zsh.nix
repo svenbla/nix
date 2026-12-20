@@ -1,9 +1,14 @@
 {
   config,
+  lib,
   pkgs,
   meta,
   ...
-}: {
+}: let
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+  rebuild = if isDarwin then "darwin-rebuild" else "nixos-rebuild";
+  flakeDir = "${config.home.homeDirectory}/.config/nix";
+in {
   programs.zsh = {
     enable = true;
     # Preserve the pre-26.05 location instead of moving Zsh files to XDG.
@@ -48,7 +53,9 @@
       gb = "git blame --color-lines";
       gd = "git diff";
 
-      rebuildnix = "sudo darwin-rebuild switch --flake /Users/${meta.username}/.config/nix#${meta.name}";
+      rebuildnix = "sudo ${rebuild} switch --flake ${flakeDir}#${meta.name}";
+      updatenix = "nix flake update --flake ${flakeDir} && rebuildnix"
+        + lib.optionalString isDarwin " && brew update && brew upgrade";
     };
 
     # Custom initialization
@@ -60,8 +67,9 @@
           setopt HIST_EXPIRE_DUPS_FIRST    # Expire duplicate entries first when trimming history.
           eval "$(starship init zsh)"
 
-      export PATH="$PATH:/Users/${meta.username}/.dotnet/tools"
+      export PATH="$PATH:$HOME/.dotnet/tools"
 
+    '' + lib.optionalString isDarwin ''
       export ANDROID_HOME="$HOME/Library/Android/sdk" # macOS default
       export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
     '';
