@@ -14,7 +14,7 @@
     fsType = "ext4";
   };
   fileSystems."/boot" = {
-    device = "/dev/disk/by-uuid/4227-0182";
+    device = "/dev/disk/by-uuid/EEC7-9260";
     fsType = "vfat";
     options = ["fmask=0077" "dmask=0077"];
   };
