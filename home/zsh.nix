@@ -6,9 +6,26 @@
   ...
 }: let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
-  rebuild = if isDarwin then "darwin-rebuild" else "nixos-rebuild";
+  rebuild =
+    if isDarwin
+    then "darwin-rebuild"
+    else "nixos-rebuild";
   flakeDir = "${config.home.homeDirectory}/.config/nix";
+  rebuildnix = pkgs.writeShellScriptBin "rebuildnix" ''
+    exec sudo ${rebuild} switch --flake ${lib.escapeShellArg "${flakeDir}#${meta.name}"} "$@"
+  '';
+  updatenix = pkgs.writeShellScriptBin "updatenix" ''
+    set -e
+    nix flake update --flake ${lib.escapeShellArg flakeDir}
+    ${rebuildnix}/bin/rebuildnix "$@"
+    ${lib.optionalString isDarwin ''
+      brew update
+      brew upgrade
+    ''}
+  '';
 in {
+  home.packages = [rebuildnix updatenix];
+
   programs.zsh = {
     enable = true;
     # Preserve the pre-26.05 location instead of moving Zsh files to XDG.
@@ -52,27 +69,25 @@ in {
       gl = "git pull";
       gb = "git blame --color-lines";
       gd = "git diff";
-
-      rebuildnix = "sudo ${rebuild} switch --flake ${flakeDir}#${meta.name}";
-      updatenix = "nix flake update --flake ${flakeDir} && rebuildnix"
-        + lib.optionalString isDarwin " && brew update && brew upgrade";
     };
 
     # Custom initialization
-    initContent = ''
-          DISABLE_UNTRACKED_FILES_DIRTY="true"
-          HISTSIZE=999999999
-          SAVEHIST=999999999
+    initContent =
+      ''
+            DISABLE_UNTRACKED_FILES_DIRTY="true"
+            HISTSIZE=999999999
+            SAVEHIST=999999999
 
-          setopt HIST_EXPIRE_DUPS_FIRST    # Expire duplicate entries first when trimming history.
-          eval "$(starship init zsh)"
+            setopt HIST_EXPIRE_DUPS_FIRST    # Expire duplicate entries first when trimming history.
+            eval "$(starship init zsh)"
 
-      export PATH="$PATH:$HOME/.dotnet/tools"
+        export PATH="$PATH:$HOME/.dotnet/tools"
 
-    '' + lib.optionalString isDarwin ''
-      export ANDROID_HOME="$HOME/Library/Android/sdk" # macOS default
-      export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-    '';
+      ''
+      + lib.optionalString isDarwin ''
+        export ANDROID_HOME="$HOME/Library/Android/sdk" # macOS default
+        export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+      '';
 
     plugins = [
       {
