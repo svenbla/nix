@@ -5,7 +5,7 @@
   boot.lanzaboote = {
     enable = true;
     pkiBundle = "/var/lib/sbctl";
-    configurationLimit = 3;
+    configurationLimit = 5;
   };
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.timeout = 10;
